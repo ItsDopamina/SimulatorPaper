@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Dopaminas Draw Race Simulador v15</title>
+<style>
+:root{
+  --win-normal:#4169e1;--top2:#00bfff;--win-dark:#000080;--high-team:#7fffd4;
+  --high:#add8e6;--safe:#dcdcdc;--low:#ffb6c1;
+  --btm:#ff4500;--elim:#ff0000;--winner:#ffff00;--runnerup:#c0c0c0;--quit:#800080;--ret:#32cd32;
+  --bg:#0f0f12;--panel:#fff;--ink:#111;--muted:#666;--line:#e5e5e8;--accent:#ff2d87;
+}
+*{box-sizing:border-box}
+body{
+  font-family:'Segoe UI',Tahoma,sans-serif;color:var(--ink);
+  background:#1a1a1f url('https://static.wikia.nocookie.net/croquirace/images/9/9d/DopaS4cast.webp/revision/latest/scale-to-width-down/1000?cb=20260126224420&path-prefix=pt') no-repeat center center fixed;
+  background-size:cover;margin:0;padding:24px;
+}
+.container{max-width:1320px;margin:auto;background:rgba(255,255,255,.97);padding:24px;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+h1{text-align:center;margin:0 0 6px;letter-spacing:2px;font-size:26px}
+.subtitle{text-align:center;color:var(--muted);font-size:12px;margin-bottom:20px;text-transform:uppercase;letter-spacing:3px}
+.flex-layout{display:flex;gap:20px;flex-wrap:wrap}
+.box{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;flex:1;min-width:320px}
+.box h3{margin:0 0 12px;font-size:14px;text-transform:uppercase;letter-spacing:1px;border-bottom:2px solid var(--ink);padding-bottom:6px}
+
+.queen-pill{display:inline-block;padding:5px 10px;margin:3px;background:#111;color:#fff;border-radius:20px;cursor:pointer;font-size:11px;font-weight:600;transition:all .15s}
+.queen-pill:hover{background:var(--accent);transform:translateY(-1px)}
+.queen-pill.on{background:var(--accent)}
+.queen-pill-sel{background:#111;color:#fff;padding:4px 10px;border-radius:20px;display:inline-flex;align-items:center;gap:6px;margin:3px;font-size:11px;font-weight:600}
+.queen-pill-sel span{cursor:pointer;opacity:.7}
+.queen-pill-sel span:hover{opacity:1;color:var(--accent)}
+
+.config-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;font-size:12px;font-weight:600}
+label{display:block}
+select,input{padding:7px;border-radius:6px;border:1px solid #ccc;width:100%;font-family:inherit;font-size:12px}
+input[type=checkbox]{width:auto;margin-right:6px}
+input[type=file]{padding:3px;font-size:10px}
+
+.section{grid-column:span 2;background:#fafafa;padding:12px;border:1px solid var(--line);border-radius:8px}
+.section b{display:block;font-size:11px;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;color:#333}
+
+.chal-pill{display:inline-block;padding:5px 10px;margin:3px;background:#fff;border-radius:6px;cursor:pointer;font-size:11px;border:1px solid #ccc;font-weight:600;transition:all .15s}
+.chal-pill:hover{background:#111;color:#fff}
+.queue-item{display:inline-block;background:#111;color:#fff;padding:4px 9px;border-radius:6px;margin:3px;cursor:pointer;font-size:10px;font-weight:600}
+.queue-item:hover{background:var(--accent)}
+
+.btn{width:100%;padding:13px;border:none;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;text-transform:uppercase;letter-spacing:1.5px;transition:all .15s;font-family:inherit}
+.btn-main{background:var(--accent);color:#fff;margin-top:14px}
+.btn-main:hover{background:#111}
+.btn-step{background:#111;color:#fff;margin-top:8px}
+.btn-step:hover{background:var(--accent)}
+.btn-reset{background:#eee;color:#333;border:1px solid #ccc;margin-top:8px;padding:9px;font-size:11px}
+.btn-mini{padding:6px 10px;font-size:10px;border-radius:6px;border:1px solid #ccc;background:#fff;cursor:pointer;font-weight:600}
+.btn-mini:hover{background:#111;color:#fff}
+.btn-perso{background:#222;color:#fff;border:none;margin-top:10px;padding:10px;font-size:11px;border-radius:6px;width:100%;cursor:pointer;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.btn-perso:hover{background:var(--accent)}
+
+.cast-controls{display:flex;gap:8px;margin-bottom:12px;align-items:center;flex-wrap:wrap}
+.cast-controls input{width:70px}
+
+.table-wrapper{overflow-x:auto;margin-top:24px;border-radius:8px}
+table{width:100%;border-collapse:collapse;background:#fff;font-size:11px;table-layout:fixed}
+th,td{border:1px solid #a2a9b1;text-align:center;font-weight:bold;height:55px;overflow:hidden;position:relative}
+th{background:#111;color:#fff;padding:8px;font-size:10px}
+td.rank-cell{width:62px;background:#f0f0f0;font-size:11px}
+td.photo-cell{width:50px;background:#f7f7f7;padding:4px}
+td.name-cell{text-align:left;padding-left:10px;width:170px;background:#f7f7f7}
+.photo-cell .avatar{margin:0 auto}
+.avatar{width:34px;height:34px;border-radius:50%;background:#ddd center/cover no-repeat;flex-shrink:0;border:2px solid #111;font-size:9px;display:flex;align-items:center;justify-content:center;color:#666;font-weight:700}
+.tier-tag{display:inline-block;font-size:8px;padding:1px 5px;border-radius:3px;font-weight:700;margin-left:4px;vertical-align:middle}
+.tier-Splus{background:#ff2d87;color:#fff}.tier-S{background:#ff6b6b;color:#fff}.tier-A{background:#ffa500;color:#fff}
+.tier-B{background:#4caf50;color:#fff}.tier-C{background:#2196f3;color:#fff}.tier-D{background:#777;color:#fff}
+td.stat-cell{width:95px}
+.mini-label{display:block;font-size:8px;font-weight:normal;font-style:italic;line-height:1.1;margin-top:4px;opacity:.85}
+.rank-sub{display:block;font-size:8px;font-weight:normal;color:var(--muted)}
+
+.WIN{background:var(--win-normal);color:#fff}
+.TOP2{background:var(--top2);color:#fff}
+.WIN_GG{background:var(--win-dark);color:#fff}
+.HIGH_TEAM{background:var(--high-team);color:#000}
+.HIGH{background:var(--high);color:#000}
+.SAFE{background:var(--safe);color:#000}
+.LOW{background:var(--low);color:#000}
+.BTM2{background:var(--btm);color:#fff}
+.ELIM{background:var(--elim);color:#fff}
+.ELIM_GOLD{background:#f5c518;color:#000;border:2px solid #ffec5c !important}
+.BTM_BADUNK{background:#ff4d9a;color:#fff;border:3px solid #ffd700 !important}
+.QUIT{background:var(--quit);color:#fff}
+.WINNER{background:var(--winner);color:#000}
+.RUNNERUP{background:var(--runnerup);color:#000}
+.NONE{background:#fff;color:#999}
+
+.history-bar{margin-top:14px;padding:10px;background:#fafafa;border:1px dashed #ccc;border-radius:8px;font-size:11px}
+.history-bar button{margin-right:6px;margin-top:4px}
+
+/* PERSONALIZATION MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:99;display:none;align-items:flex-start;justify-content:center;padding:30px;overflow-y:auto}
+.modal-bg.on{display:flex}
+.modal{background:#fff;border-radius:12px;max-width:1100px;width:100%;padding:24px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.modal h2{margin:0 0 6px;font-size:20px;letter-spacing:1px}
+.modal .sub{color:var(--muted);font-size:11px;margin-bottom:14px;text-transform:uppercase;letter-spacing:2px}
+.modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;padding-bottom:14px;border-bottom:2px solid var(--ink)}
+.perso-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.perso-card{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fafafa;display:flex;gap:10px;align-items:flex-start}
+.perso-card .avatar{width:54px;height:54px;font-size:11px}
+.perso-card .pc-body{flex:1;font-size:11px}
+.perso-card .pc-body b{display:block;font-size:13px;margin-bottom:6px}
+.perso-card label{font-size:10px;font-weight:600;color:#444;margin-top:6px}
+.perso-card select,.perso-card input[type=file]{font-size:10px;padding:4px}
+.tag-row{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
+.tag-pick{font-size:9px;padding:2px 6px;background:#fff;border:1px solid #ccc;border-radius:10px;cursor:pointer;font-weight:600}
+.tag-pick.on-str{background:#4caf50;color:#fff;border-color:#4caf50}
+.tag-pick.on-wk{background:#e53935;color:#fff;border-color:#e53935}
+.tag-help{font-size:9px;color:var(--muted);margin-top:2px}
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>DOPAMINAS DRAW RACE</h1>
+  <div class="subtitle">Simulador v15 · Twists Avançados</div>
+
+  <div class="flex-layout">
+    <div class="box" style="max-width:340px">
+      <h3>Banco de Queens</h3>
+      <input type="text" id="queenSearch" placeholder="🔎 Pesquisar queen (todas as temporadas)" oninput="renderQueens()" style="width:100%;margin-bottom:8px;padding:6px;border:1px solid var(--line);border-radius:6px">
+      <select id="seasonSelector" style="margin-bottom:8px;width:100%" onchange="renderQueens()"></select>
+      <button class="btn-mini" style="width:100%;margin-bottom:6px" onclick="selectEntireSeason()">Selecionar temporada inteira</button>
+      <div style="display:flex;gap:4px;margin-bottom:6px">
+        <input type="text" id="newQueenName" placeholder="Nome da nova drag" style="flex:1;padding:6px;border:1px solid var(--line);border-radius:6px;font-size:12px">
+        <button class="btn-mini" onclick="addNewQueen()" title="Adiciona em Aleatórias e ao elenco">＋</button>
+      </div>
+      <button class="btn-mini" style="width:100%;margin-bottom:6px" onclick="saveAsNewSeason()">💾 Salvar seleção como nova temporada</button>
+      <button class="btn-mini" style="width:100%;margin-bottom:10px;background:#fee" onclick="deleteCustomSeason()">🗑️ Excluir temporada custom</button>
+      <div id="dbList" style="height:340px;overflow-y:auto;border:1px solid var(--line);padding:6px;border-radius:6px;background:#fafafa"></div>
+    </div>
+
+    <div class="box" style="flex:1.8">
+      <h3>Configurações — <span id="count">0</span> selecionada(s)</h3>
+
+      <div class="cast-controls">
+        <input type="number" id="randQty" value="12" min="3">
+        <button class="btn-mini" onclick="randomizeCast()">Sortear elenco</button>
+        <button class="btn-mini" onclick="randomizeAll()">🎲 Aleatorizar tudo</button>
+        <button class="btn-mini" onclick="resetAll()">Limpar</button>
+      </div>
+      <div id="selectedList" style="border:1px solid var(--line);padding:10px;min-height:80px;max-height:130px;overflow-y:auto;margin-bottom:10px;background:#fafafa;border-radius:6px"></div>
+
+      <button class="btn-perso" onclick="openPerso()">✨ Personalizar elenco (tier, arquétipo, forças, fotos)</button>
+
+      <div class="config-grid">
+        <label>Split Premiere
+          <select id="isSplit"><option value="no">Não</option><option value="yes">Sim</option></select>
+        </label>
+        <label>Formato Final
+          <select id="fSize" onchange="updateUI()"><option value="3" selected>TOP 3</option><option value="2">TOP 2</option><option value="4">TOP 4</option></select>
+        </label>
+        <label>Eliminação
+          <select id="elimType"><option value="std">Standard</option><option value="legacy">Legacy (Top 2 Dublam)</option></select>
+        </label>
+        <label>Desafio da Premiere
+          <select id="premiereChal">
+            <option value="random">Aleatório</option>
+          </select>
+        </label>
+
+        <div class="section">
+          <b>Fila de desafios personalizada</b>
+          <div id="chalPool" style="border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:8px"></div>
+          <div id="chalQueueDisplay" style="min-height:24px;font-size:10px"></div>
+        </div>
+
+        <div class="section">
+          <b>Twists da temporada</b>
+          <div style="display:flex;flex-wrap:wrap;gap:14px;font-weight:500">
+            <label><input type="checkbox" id="cGG" checked> Girl Group / Duo (Win Grupal)</label>
+            <label><input type="checkbox" id="cActing" checked> Acting (High Team)</label>
+            <label><input type="checkbox" id="cQuit" checked> Desistências (QUIT)</label>
+            <label><input type="checkbox" id="cDouble"> Double Shantay</label>
+            <label><input type="checkbox" id="cDoubleSashay"> Double Sashay</label>
+            <label><input type="checkbox" id="cNoElim"> Episódio sem eliminação</label>
+            <label><input type="checkbox" id="cReturn" onchange="document.getElementById('returnBox').style.display=this.checked?'block':'none'"> Retorno de queen</label>
+            <label><input type="checkbox" id="cGolden"> 🍫 Golden Bar (retorno imediato)</label>
+            <label><input type="checkbox" id="cBadunk"> 🎰 Badunktank (alavanca da salvação)</label>
+          </div>
+          <div id="returnBox" style="display:none;margin-top:10px;padding-top:10px;border-top:1px dashed #ccc">
+            <label style="font-weight:500">Episódio do retorno
+              <select id="returnEp"><option value="auto">Automático (meio da temporada)</option></select>
+            </label>
+            <label style="font-weight:500;margin-top:6px;display:block">Como escolher quem volta?
+              <select id="returnPick">
+                <option value="random">Aleatório (entre as eliminadas)</option>
+                <option value="prompt">Escolher na hora (entre as eliminadas)</option>
+              </select>
+            </label>
+            <div style="font-size:10px;color:var(--muted);margin-top:6px">Apenas queens já eliminadas no momento podem retornar. Ela compete normalmente nos episódios restantes.</div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-main" onclick="runSimulation(false)">Simular temporada inteira</button>
+      <button class="btn btn-step" onclick="runSimulation(true)">▶ Simular passo a passo (1 ep por vez)</button>
+      <button class="btn btn-reset" onclick="resetAll()">Resetar elenco</button>
+    </div>
+  </div>
+
+  <div id="stepControls" style="display:none;margin-top:18px;text-align:center">
+    <button class="btn btn-step" style="max-width:320px;display:inline-block" onclick="nextStep()">▶ Próximo episódio</button>
+  </div>
+
+  <div id="tableOutput"></div>
+
+  <div id="historyBar" class="history-bar" style="display:none">
+    <b>Histórico:</b>
+    <button class="btn-mini" onclick="saveCurrentRun()">💾 Salvar esta temporada</button>
+    <button class="btn-mini" onclick="downloadHistoryHTML()">⬇ Baixar histórico (HTML)</button>
+    <button class="btn-mini" onclick="clearHistory()">🗑 Limpar histórico</button>
+    <div id="historyList" style="margin-top:8px"></div>
+  </div>
+</div>
+
+<!-- PERSONALIZATION MODAL -->
+<div class="modal-bg" id="persoModal">
+  <div class="modal">
+    <h2>Personalizar elenco</h2>
+    <div class="sub">Tier · Arquétipo · Forças · Fraquezas · Foto</div>
+    <div class="modal-actions">
+      <button class="btn-mini" onclick="randomizePerso()">🎲 Aleatorizar personalização</button>
+      <button class="btn-mini" onclick="clearPersoPhotos()">🚫 Pular fotos (limpar)</button>
+      <button class="btn-mini" onclick="resetPerso()">↺ Resetar personalização</button>
+      <button class="btn-mini" style="margin-left:auto;background:#111;color:#fff" onclick="closePerso()">✓ Salvar e fechar</button>
+    </div>
+    <div class="perso-grid" id="persoGrid"></div>
+  </div>
+</div>
+
+<script>
+const DATA = {
+  "Croqui 5":["Alice Hitobashira","Cristina e as Joias","Lovy","Lilach","Dopamina","Silly Cone","Ayla","Mama V","Uraez"],
+  "Dopas 1":["Umuarama","Debora The Crystal","Mama V","Átomo","Morango","Wismut","Adrenaline","Loyalt"],
+  "Gag 5":["The Rebel Princess","Gallatea Belini","Peter Dickshoe","Mr. E","Lilach Benevelle","Merry Sheperds","Imug","Asterisco","Iman","Johanna","Aria Dreamz","Gomorra","Laquanda Bittencourt"],
+  "Dopas 2":["Carmine","Minerva","Outono","Vallery","Lovy","Unique","Belle Buvelle","Vincent","Alexa Blake","Rhaya"],
+  "Dopas 3":["Cristina e as Joias","Daphne Kendoll","Zerrore 404 Viruz","Venus Blec","Feffa L'Affair","Milk","Iman","Blondy Blunch","Yours Truly","Anya Intervention","Mizxs Envy","Lavínia"],
+  "Geekay 5":["Umuarama","Brianna","Feffa L'Affair","Luxystars","Menuchun","Chora Pendrive","Eriol","Violet Fire","Eye Cunt","Ameba Glitch","Minerva","Kira Shhá"],
+  "Ockuuur 5":["Imug","Mei","Minerva","Divid","Utopia","Scarlet"],
+  "Ockuuur AS2":["Marjorie","Kors","Theresa Bauhaus","Zapphire","Ieda","Gwen"],
+  "Croqui 6":["Gallatea Belini","Cherry","A.R.T.","Theresa Bauhaus","Hades","Violet Fire","Amai Maffin","Minerva","Venom","Liza Pollezel"],
+  "Bugirls 5":["Dopamina","Harphya","Nath Owl","Eggsy Moore","Mama V","Etherea","JJ","DJ Milla","Dot","Skye","Bear Gruntzie","Ambitchious"],
+  "Aleatórias":["Cristina e as Jóias","Milk Supamadre","Lavinia","Fabulous Feuer","Miranda Torres","Karma Deluxe","Imelda Shell","Scarlet Fever","Berlim","Lin Thequaria","Marmelady","Le Petit","Joji","Chris Kortree","Gallatea","Siwik","Yugoslavia","Melanina","Nix","Karma Lee","Gem Sunshine","Lizzergika","Jade Eccentric","Summer","Agness","Pearl","Madnix","Jack Love","Mana Mour","Sys","Verglarashian","Leona cappuccino","Pumpkin","Mort Vivants","Reflekta Moony","Grimhilde","Destiny Chips","Komany Behamfil","Heather","Storm Angel","Organza","Lila Chameleon","Grace Sephia","Pamela Ploc","Bibi Bispo","Eugenia","Samanta Beyblade","Inm Sonia","Cleo","Birila","Yumeko","Amai","Lavie","Dekka Pitada","Alice Petals","Kyla LaPurr","Prado de Violetas","Fancie","Jhayceen Storm","Bossy","Eleotéria","Elustra","Makanani","Nameless","Dazzler","Diwwa","Nebulla Blec","Thassa Star","Magkargo","Diesel","Marsh Moon","Luxianna De Luvv","Monet De Hann","Blonky"]
+};
+
+const CHAL_LIST = ["Talent Show","Lalaparuza","Face-Off","Cover","Branding","Advert","Makeover","Design","Acting","Girl Group","Duo Challenge","Photoshoot","Character Design","Snatch Game","Ball","Roast","Remix"];
+
+// Tiers + bonus aplicado ao score base (0..10) — peso forte
+const TIERS = ["S+","S","A","B","C","D"];
+const TIER_BONUS = {"S+":3.0,"S":2.0,"A":1.0,"B":0.0,"C":-1.0,"D":-2.0};
+
+// Arquétipos: cada um com afinidade (challenges que dão +1.5) e desvantagem (-1)
+const ARCHETYPES = {
+  "Comedy Queen":      {good:["Snatch Game","Roast","Acting"], bad:["Ball","Cover"]},
+  "Look Queen":        {good:["Ball","Branding","Photoshoot","Makeover"], bad:["Acting","Snatch Game"]},
+  "Performer":         {good:["Talent Show","Girl Group","Duo Challenge","Remix","Cover"], bad:["Design"]},
+  "Actress":           {good:["Acting","Snatch Game","Advert"], bad:["Ball","Talent Show"]},
+  "Design Queen":      {good:["Design","Character Design","Ball","Makeover"], bad:["Acting","Snatch Game"]},
+  "All-Around":        {good:[], bad:[]},
+  "Lip-sync Assassin": {good:["Lalaparuza","Face-Off"], bad:[]},
+  "Underdog":          {good:[], bad:[]},
+  "Vilã/Polêmica":     {good:["Roast","Acting"], bad:["Girl Group","Duo Challenge"]},
+};
+
+// Forças/fraquezas adicionais (multi-pick): bônus +1 / penalidade -1 por etiqueta relevante
+const TAGS = ["Comédia","Atuação","Dança","Canto","Costura","Maquiagem","Conceito","Carisma","Lipsync","Improviso"];
+const TAG_TO_CHAL = {
+  "Comédia":["Snatch Game","Roast","Acting","Advert"],
+  "Atuação":["Acting","Snatch Game","Advert","Cover"],
+  "Dança":["Girl Group","Duo Challenge","Remix","Talent Show"],
+  "Canto":["Cover","Remix","Girl Group","Duo Challenge","Talent Show"],
+  "Costura":["Design","Character Design","Ball","Makeover"],
+  "Maquiagem":["Makeover","Photoshoot","Ball"],
+  "Conceito":["Branding","Photoshoot","Character Design","Design"],
+  "Carisma":["Branding","Advert","Photoshoot","Talent Show"],
+  "Lipsync":["Lalaparuza","Face-Off"],
+  "Improviso":["Snatch Game","Roast","Acting","Talent Show"],
+};
+
+let selectedNames = [], customQueue = [];
+// Personalization data per queen name
+let perso = {}; // perso[name] = {tier, archetype, strengths:[], weaknesses:[], photo:dataURL}
+
+function defaultPerso(){ return {tier:"B", archetype:"All-Around", strengths:[], weaknesses:[], photo:""}; }
+function getPerso(n){ if(!perso[n]) perso[n] = defaultPerso(); return perso[n]; }
+
+function init(){
+  // Carrega temporadas custom salvas
+  const custom = JSON.parse(localStorage.getItem("ddr_customSeasons")||"{}");
+  Object.keys(custom).forEach(k => { if(!DATA[k]) DATA[k] = custom[k]; });
+  // Queens extras adicionadas pelo usuário (vão pra "Aleatórias")
+  const extras = JSON.parse(localStorage.getItem("ddr_extraQueens")||"[]");
+  extras.forEach(n => { if(!DATA["Aleatórias"].includes(n)) DATA["Aleatórias"].push(n); });
+
+  refreshSeasonSelector();
+  const pc = document.getElementById("premiereChal");
+  CHAL_LIST.forEach(c => pc.add(new Option(c, c)));
+  const p = document.getElementById("chalPool");
+  p.innerHTML = CHAL_LIST.map(c => `<div class="chal-pill" onclick="addToQueue('${c}')">${c}</div>`).join('');
+  renderQueens();
+  loadHistory();
+}
+
+function refreshSeasonSelector(){
+  const s = document.getElementById("seasonSelector");
+  const cur = s.value;
+  s.innerHTML = "";
+  const custom = JSON.parse(localStorage.getItem("ddr_customSeasons")||"{}");
+  Object.keys(DATA).forEach(k => {
+    const tag = custom[k] ? " ★" : "";
+    s.add(new Option(`${k}${tag} (${DATA[k].length})`, k));
+  });
+  if(cur && DATA[cur]) s.value = cur;
+}
+
+function addNewQueen(){
+  const inp = document.getElementById("newQueenName");
+  const name = inp.value.trim();
+  if(!name) return;
+  // Verifica duplicata em todo o banco
+  const exists = Object.values(DATA).some(arr => arr.includes(name));
+  if(!exists){
+    DATA["Aleatórias"].push(name);
+    const extras = JSON.parse(localStorage.getItem("ddr_extraQueens")||"[]");
+    extras.push(name);
+    localStorage.setItem("ddr_extraQueens", JSON.stringify(extras));
+  }
+  if(!selectedNames.includes(name)) selectedNames.push(name);
+  inp.value = "";
+  refreshSeasonSelector();
+  renderQueens();
+  updateUI();
+}
+
+function saveAsNewSeason(){
+  if(selectedNames.length < 2) return alert("Selecione pelo menos 2 queens.");
+  const name = prompt("Nome da nova temporada:", "Minha Temporada");
+  if(!name) return;
+  if(DATA[name] && !confirm(`"${name}" já existe. Substituir?`)) return;
+  DATA[name] = [...selectedNames];
+  const custom = JSON.parse(localStorage.getItem("ddr_customSeasons")||"{}");
+  custom[name] = DATA[name];
+  localStorage.setItem("ddr_customSeasons", JSON.stringify(custom));
+  refreshSeasonSelector();
+  document.getElementById("seasonSelector").value = name;
+  renderQueens();
+  alert(`Temporada "${name}" salva!`);
+}
+
+function deleteCustomSeason(){
+  const name = document.getElementById("seasonSelector").value;
+  const custom = JSON.parse(localStorage.getItem("ddr_customSeasons")||"{}");
+  if(!custom[name]) return alert("Só é possível excluir temporadas customizadas (marcadas com ★).");
+  if(!confirm(`Excluir temporada "${name}"?`)) return;
+  delete custom[name];
+  delete DATA[name];
+  localStorage.setItem("ddr_customSeasons", JSON.stringify(custom));
+  refreshSeasonSelector();
+  renderQueens();
+}
+
+function renderQueens(){
+  const s = document.getElementById("seasonSelector").value;
+  const q = (document.getElementById("queenSearch")?.value || "").trim().toLowerCase();
+  let list;
+  if(q){
+    const seen = new Set();
+    list = [];
+    Object.keys(DATA).forEach(season => {
+      DATA[season].forEach(n => {
+        if(!seen.has(n) && n.toLowerCase().includes(q)){ seen.add(n); list.push(n); }
+      });
+    });
+  } else {
+    list = [...DATA[s]];
+  }
+  list.sort();
+  document.getElementById("dbList").innerHTML = list.map(n =>
+    `<div class="queen-pill ${selectedNames.includes(n)?'on':''}" onclick="toggleQueen('${escAttr(n)}')">${n}</div>`
+  ).join('') || '<div style="padding:10px;color:#999;font-size:12px">Nenhuma queen encontrada.</div>';
+}
+
+function escAttr(s){ return s.replace(/'/g,"\\'"); }
+
+function toggleQueen(n){
+  selectedNames = selectedNames.includes(n) ? selectedNames.filter(x=>x!==n) : [...selectedNames, n];
+  updateUI();
+}
+
+function selectEntireSeason(){
+  const s = document.getElementById("seasonSelector").value;
+  DATA[s].forEach(n => { if(!selectedNames.includes(n)) selectedNames.push(n); });
+  updateUI();
+}
+
+function resetAll(){ selectedNames = []; customQueue=[]; perso={}; updateQueueDisplay(); updateUI(); document.getElementById("tableOutput").innerHTML=""; document.getElementById("stepControls").style.display="none"; }
+
+function updateUI(){
+  document.getElementById("count").innerText = selectedNames.length;
+  document.getElementById("selectedList").innerHTML = selectedNames.map(n => {
+    const p = getPerso(n);
+    const av = p.photo ? `<span class="avatar" style="background-image:url('${p.photo}');width:18px;height:18px;border-width:1px"></span>` : '';
+    return `<div class="queen-pill-sel">${av}${n} <span class="tier-tag tier-${p.tier.replace('+','plus')}">${p.tier}</span> <span onclick="toggleQueen('${escAttr(n)}')">✕</span></div>`;
+  }).join('') || '<span style="color:#999;font-size:11px">Nenhuma queen selecionada</span>';
+  const re = document.getElementById("returnEp");
+  if(re){
+    const fs = parseInt(document.getElementById("fSize").value) || 3;
+    const totalEps = Math.max(selectedNames.length - fs, 1);
+    const cur = re.value;
+    re.innerHTML = '<option value="auto">Automático (meio da temporada)</option>' +
+      Array.from({length: Math.max(totalEps-1, 0)}, (_,i)=>`<option value="${i+2}">Episódio ${i+2}</option>`).join('');
+    if([...re.options].some(o=>o.value===cur)) re.value = cur;
+  }
+  renderQueens();
+}
+
+function randomizeCast(){
+  const q = parseInt(document.getElementById("randQty").value);
+  const all = [...new Set(Object.values(DATA).flat())];
+  selectedNames = [];
+  while(selectedNames.length < q && all.length){
+    selectedNames.push(all.splice(Math.floor(Math.random()*all.length),1)[0]);
+  }
+  updateUI();
+}
+
+function randomizeAll(){
+  randomizeCast();
+  document.getElementById("isSplit").value = Math.random()<0.3 ? "yes":"no";
+  document.getElementById("fSize").value = ["2","3","3","3","4"][Math.floor(Math.random()*5)];
+  document.getElementById("elimType").value = Math.random()<0.2 ? "legacy":"std";
+  document.getElementById("premiereChal").value = "random";
+  ["cGG","cActing","cQuit"].forEach(id=>document.getElementById(id).checked=true);
+  document.getElementById("cDouble").checked = Math.random()<0.4;
+  document.getElementById("cDoubleSashay").checked = Math.random()<0.3;
+  document.getElementById("cNoElim").checked = Math.random()<0.4;
+  document.getElementById("cGolden").checked = Math.random()<0.3;
+  document.getElementById("cBadunk").checked = Math.random()<0.2;
+  const ret = Math.random()<0.5;
+  document.getElementById("cReturn").checked = ret;
+  document.getElementById("returnBox").style.display = ret?"block":"none";
+  customQueue = []; updateQueueDisplay();
+  randomizePerso();
+  updateUI();
+}
+
+function addToQueue(c){ customQueue.push(c); updateQueueDisplay(); }
+function removeFromQueue(i){ customQueue.splice(i,1); updateQueueDisplay(); }
+function updateQueueDisplay(){
+  const el = document.getElementById("chalQueueDisplay");
+  el.innerHTML = customQueue.length
+    ? customQueue.map((c,i)=>`<span class="queue-item" onclick="removeFromQueue(${i})">${i+1}. ${c} ✕</span>`).join(' ')
+    : '<span style="color:#999">Nenhum desafio na fila — usaremos aleatórios.</span>';
+}
+
+function pickRandomChal(exclude){
+  const pool = CHAL_LIST.filter(c => c !== exclude && c !== "Lalaparuza" && c !== "Face-Off");
+  return pool[Math.floor(Math.random()*pool.length)];
+}
+
+// ========= PERSONALIZATION MODAL =========
+function openPerso(){
+  if(!selectedNames.length) return alert("Selecione pelo menos uma queen primeiro!");
+  selectedNames.forEach(n => getPerso(n));
+  renderPersoGrid();
+  document.getElementById("persoModal").classList.add("on");
+}
+function closePerso(){ document.getElementById("persoModal").classList.remove("on"); updateUI(); }
+function resetPerso(){ if(!confirm("Resetar personalização de todas?")) return; selectedNames.forEach(n=> perso[n]=defaultPerso()); renderPersoGrid(); }
+function clearPersoPhotos(){ selectedNames.forEach(n=>{ if(perso[n]) perso[n].photo=""; }); renderPersoGrid(); }
+function randomizePerso(){
+  selectedNames.forEach(n=>{
+    const archs = Object.keys(ARCHETYPES);
+    const p = getPerso(n);
+    p.tier = TIERS[Math.floor(Math.random()*TIERS.length)];
+    p.archetype = archs[Math.floor(Math.random()*archs.length)];
+    const nStr = 1+Math.floor(Math.random()*3), nWk = Math.floor(Math.random()*2);
+    const pool = [...TAGS].sort(()=>Math.random()-0.5);
+    p.strengths = pool.slice(0,nStr);
+    p.weaknesses = pool.slice(nStr, nStr+nWk);
+  });
+  renderPersoGrid();
+}
+function renderPersoGrid(){
+  const el = document.getElementById("persoGrid");
+  el.innerHTML = selectedNames.map(n => {
+    const p = getPerso(n);
+    const tierOpts = TIERS.map(t=>`<option ${p.tier===t?'selected':''}>${t}</option>`).join('');
+    const archOpts = Object.keys(ARCHETYPES).map(a=>`<option ${p.archetype===a?'selected':''}>${a}</option>`).join('');
+    const tagsHtml = TAGS.map(t=>{
+      const isS = p.strengths.includes(t), isW = p.weaknesses.includes(t);
+      const cls = isS?"on-str":(isW?"on-wk":"");
+      return `<span class="tag-pick ${cls}" onclick="cycleTag('${escAttr(n)}','${t}')">${t}</span>`;
+    }).join('');
+    const av = p.photo ? `<div class="avatar" style="background-image:url('${p.photo}')"></div>` : `<div class="avatar">SEM<br>FOTO</div>`;
+    return `<div class="perso-card">
+      ${av}
+      <div class="pc-body">
+        <b>${n}</b>
+        <label>Tier <select onchange="setPerso('${escAttr(n)}','tier',this.value)">${tierOpts}</select></label>
+        <label>Arquétipo <select onchange="setPerso('${escAttr(n)}','archetype',this.value)">${archOpts}</select></label>
+        <label>Forças & Fraquezas <span class="tag-help">(clique: 1x força · 2x fraqueza · 3x limpa)</span></label>
+        <div class="tag-row">${tagsHtml}</div>
+        <label style="margin-top:8px">Foto <input type="file" accept="image/*" onchange="uploadPhoto('${escAttr(n)}',this)"></label>
+      </div>
+    </div>`;
+  }).join('');
+}
+function setPerso(n, key, val){ getPerso(n)[key] = val; }
+function cycleTag(n, t){
+  const p = getPerso(n);
+  const sIdx = p.strengths.indexOf(t), wIdx = p.weaknesses.indexOf(t);
+  if(sIdx<0 && wIdx<0){ p.strengths.push(t); }
+  else if(sIdx>=0){ p.strengths.splice(sIdx,1); p.weaknesses.push(t); }
+  else { p.weaknesses.splice(wIdx,1); }
+  renderPersoGrid();
+}
+function uploadPhoto(n, inp){
+  const f = inp.files[0]; if(!f) return;
+  const reader = new FileReader();
+  reader.onload = e => { getPerso(n).photo = e.target.result; renderPersoGrid(); };
+  reader.readAsDataURL(f);
+}
+
+// ========= SCORE LOGIC =========
+function computeScore(q, chal){
+  const p = getPerso(q.name);
+  let s = Math.random()*10;
+  s += TIER_BONUS[p.tier] || 0;
+  const arch = ARCHETYPES[p.archetype] || {good:[],bad:[]};
+  if(arch.good.includes(chal)) s += 1.5;
+  if(arch.bad.includes(chal)) s -= 1.0;
+  // underdog mid-late boost
+  if(p.archetype === "Underdog" && q.track.length > 3) s += 1.0;
+  // tags
+  p.strengths.forEach(t => { if((TAG_TO_CHAL[t]||[]).includes(chal)) s += 1.0; });
+  p.weaknesses.forEach(t => { if((TAG_TO_CHAL[t]||[]).includes(chal)) s -= 1.0; });
+  return s;
+}
+function lipsyncScore(q){
+  const p = getPerso(q.name);
+  let s = Math.random()*10;
+  s += (TIER_BONUS[p.tier] || 0) * 0.5;
+  if(p.archetype === "Lip-sync Assassin") s += 3.0;
+  if(p.strengths.includes("Lipsync")) s += 2.0;
+  if(p.strengths.includes("Dança")) s += 1.0;
+  if(p.weaknesses.includes("Lipsync")) s -= 2.0;
+  return s;
+}
+
+// ---------- SIMULATION STATE ----------
+let SIM = null;
+
+function runSimulation(stepMode){
+  const fs = parseInt(document.getElementById("fSize").value);
+  if(selectedNames.length <= fs) return alert("Selecione mais queens que o tamanho da final!");
+
+  const cast = selectedNames.map(n => ({ name:n, track:[], out:false, rank:99, wins:0, outEp:999, returned:false, badunkUsed:false }));
+  SIM = {
+    cast, active:[...cast], eps:[], epCount:1,
+    doubleShantayUsed:false, doubleSashayUsed:false, returnUsed:false, noElimUsed:false,
+    eliminated:[], finished:false, pendingGolden:null,
+    cfg:{
+      fs,
+      split: document.getElementById("isSplit").value === "yes",
+      isLegacy: document.getElementById("elimType").value === "legacy",
+      useDouble: document.getElementById("cDouble").checked,
+      useDoubleSashay: document.getElementById("cDoubleSashay").checked,
+      useNoElim: document.getElementById("cNoElim").checked,
+      useReturn: document.getElementById("cReturn").checked,
+      useGolden: document.getElementById("cGolden").checked,
+      useBadunk: document.getElementById("cBadunk").checked,
+      returnPickVal: document.getElementById("returnPick").value,
+      returnEpVal: document.getElementById("returnEp").value,
+      premierePick: document.getElementById("premiereChal").value,
+      gg: document.getElementById("cGG").checked,
+      acting: document.getElementById("cActing").checked,
+      quitOn: document.getElementById("cQuit").checked,
+    }
+  };
+  const totalEpsBeforeFinal = Math.max(SIM.active.length - fs, 1);
+  SIM.returnEp = SIM.cfg.useReturn
+    ? (SIM.cfg.returnEpVal === "auto" ? Math.max(2, Math.floor(totalEpsBeforeFinal/2)+1) : parseInt(SIM.cfg.returnEpVal))
+    : -1;
+
+  if(stepMode){
+    document.getElementById("stepControls").style.display = "block";
+    renderTable();
+  } else {
+    let guard = 0;
+    while(!SIM.finished && guard++ < 200) simulateOneEpisode();
+    document.getElementById("stepControls").style.display = "none";
+    renderTable();
+  }
+}
+
+function nextStep(){
+  if(!SIM || SIM.finished){ alert("Simulação concluída."); return; }
+  simulateOneEpisode();
+  renderTable();
+  if(SIM.finished) document.getElementById("stepControls").style.display = "none";
+}
+
+function padTrack(q, len){ while(q.track.length < len) q.track.push({ status:"NONE", mini:false }); }
+
+function simulateOneEpisode(){
+  const S = SIM, C = S.cfg;
+  if(S.active.length <= C.fs){ finalizeSeason(); return; }
+
+  // ===== GOLDEN BAR: retorno imediato após eliminação =====
+  if(C.useGolden && S.pendingGolden){
+    const r = S.pendingGolden;
+    r.out = false; r.rank = 99; r.outEp = 999; r.returned = true;
+    padTrack(r, S.epCount-1);
+    S.active.push(r);
+    S.eliminated.splice(S.eliminated.indexOf(r), 1);
+    S.pendingGolden = null;
+  }
+
+  // ===== Retorno tradicional =====
+  if(C.useReturn && !S.returnUsed && S.epCount === S.returnEp && S.eliminated.length > 0){
+    let returnee = null;
+    if(C.returnPickVal === "prompt"){
+      const list = S.eliminated.map((q,i)=>`${i+1}. ${q.name} (eliminada no ep.${q.outEp})`).join("\n");
+      const pick = prompt(`Episódio do retorno (Ep.${S.epCount}). Quem deve voltar?\n\n${list}\n\nDigite o número:`);
+      returnee = S.eliminated[parseInt(pick)-1] || null;
+    } else {
+      returnee = S.eliminated[Math.floor(Math.random()*S.eliminated.length)];
+    }
+    if(returnee){
+      returnee.out = false; returnee.rank = 99; returnee.outEp = 999; returnee.returned = true;
+      padTrack(returnee, S.epCount-1);
+      S.active.push(returnee);
+      S.eliminated.splice(S.eliminated.indexOf(returnee), 1);
+      S.returnUsed = true;
+    }
+  }
+
+  const isPremiere = (S.epCount === 1 || (C.split && S.epCount === 2));
+  const epIdx = S.epCount - 1;
+
+  let chal;
+  if(isPremiere){
+    chal = (C.premierePick === "random") ? pickRandomChal() : C.premierePick;
+  } else {
+    chal = customQueue[epIdx] || pickRandomChal();
+  }
+  if(chal === "Duo Challenge" && S.active.length % 2 !== 0 && !isPremiere) chal = "Design";
+  if(chal === "Lalaparuza" && !(S.active.length === 8 || S.active.length === 6)) chal = "Design";
+  if(chal === "Face-Off" && !(S.active.length >= 8 && S.active.length <= 10)) chal = "Photoshoot";
+
+  S.eps.push({ num: S.epCount, name: chal });
+  S.active.forEach(q => padTrack(q, epIdx));
+
+  let parts = (C.split && S.epCount <= 2)
+    ? (S.epCount === 1 ? S.active.slice(0, Math.ceil(S.active.length/2)) : S.active.slice(Math.ceil(S.active.length/2)))
+    : S.active;
+
+  parts.forEach(q => q.score = computeScore(q, chal));
+
+  const splitNoElim = C.split && isPremiere;
+
+  // ===== NO-ELIM EPISODE (one-shot, only when active is even and >fs+2) =====
+  const canNoElim = C.useNoElim && !S.noElimUsed && !isPremiere && S.active.length >= 6 && S.active.length > C.fs+2 && Math.random() < 0.22;
+
+  if(chal === "Lalaparuza" && !splitNoElim){ runLalaparuza(parts); cleanupAfterEp(); return; }
+  if(chal === "Face-Off" && !splitNoElim){ runFaceOff(parts); cleanupAfterEp(); return; }
+
+  const isGroupWin = C.gg && (chal === "Girl Group" || chal === "Duo Challenge");
+  if(isGroupWin && !splitNoElim){
+    const groupSize = (chal === "Duo Challenge") ? 2 : 3;
+    for(let i=0; i<parts.length; i+=groupSize){
+      const group = parts.slice(i, i+groupSize);
+      const avg = group.reduce((a,b)=>a+b.score,0)/group.length;
+      group.forEach(q => q.score = avg);
+    }
+  }
+
+  parts.sort((a,b) => b.score - a.score);
+  const miniWinner = parts[Math.floor(Math.random()*parts.length)];
+  const canQuit = C.quitOn && Math.random() < 0.04 && !isPremiere && S.active.length > C.fs+1;
+  const quitter = canQuit ? parts[Math.floor(Math.random()*parts.length)] : null;
+
+  const canDouble = !isPremiere && S.active.length > C.fs+1;
+  const doShantay = C.useDouble && !S.doubleShantayUsed && canDouble && Math.random() < 0.18;
+  const doSashay  = C.useDoubleSashay && !S.doubleSashayUsed && canDouble && S.active.length > C.fs+2 && !doShantay && Math.random() < 0.18;
+
+  // ===== NO-ELIM mode: half top (WIN, TOP2, HIGHs), half safe — ninguém sai =====
+  if(canNoElim && !quitter){
+    const n = parts.length;
+    const half = Math.ceil(n/2);
+    parts.forEach((q, idx) => {
+      let res;
+      if(idx === 0){ res = "WIN"; q.wins++; }
+      else if(idx === 1){ res = "TOP2"; q.wins++; }
+      else if(idx < half) res = "HIGH";
+      else res = "SAFE";
+      q.track.push({ status: res, mini: q === miniWinner });
+    });
+    S.noElimUsed = true;
+    cleanupAfterEp();
+    return;
+  }
+
+  parts.forEach((q, idx) => {
+    let res = "SAFE";
+    const last = parts.length - 1;
+    if(q === quitter){
+      res = "QUIT"; q.out = true; q.rank = S.active.length; q.outEp = S.epCount;
+    } else if(splitNoElim){
+      const half = Math.ceil(parts.length/2);
+      if(idx === 0){ res = "WIN"; q.wins++; }
+      else if(idx === 1){ res = "TOP2"; q.wins++; }
+      else if(idx < half) res = "HIGH";
+      else res = "SAFE";
+    } else if(C.isLegacy){
+      if(idx === 0){ res = "WIN"; q.wins++; }
+      else if(idx === 1) res = "TOP2";
+      else if(idx < Math.min(4, last)) res = "HIGH";
+      else if(quitter){ if(idx >= last-1) res = "LOW"; }
+      else if(doShantay && idx >= last-1) res = "BTM2";
+      else if(doSashay && idx >= last-1){ res="ELIM"; q.out=true; q.rank=S.active.length-(last-idx); q.outEp=S.epCount; }
+      else if(idx === last){ res = "ELIM"; q.out = true; q.rank = S.active.length; q.outEp = S.epCount; }
+      else if(idx === last-1) res = "BTM2";
+    } else {
+      const winSlots = isGroupWin ? (chal==="Duo Challenge"?2:3) : 1;
+      if(idx < winSlots && idx <= last-2){
+        res = isGroupWin ? "WIN_GG" : "WIN";
+        q.wins++;
+      } else if(chal === "Acting" && C.acting && idx < Math.min(3, last-1)){
+        res = "HIGH_TEAM";
+      } else if(idx < Math.min(3, last-1)) res = "HIGH";
+      else if(quitter){ if(idx >= last-1) res = "LOW"; }
+      else if(doShantay && idx >= last-1) res = "BTM2";
+      else if(doSashay && idx >= last-1){ res="ELIM"; q.out=true; q.rank=S.active.length-(last-idx); q.outEp=S.epCount; }
+      else if(idx === last){ res = "ELIM"; q.out = true; q.rank = S.active.length; q.outEp = S.epCount; }
+      else if(idx === last-1) res = "BTM2";
+      else if(idx === last-2 && last >= 4) res = "LOW";
+    }
+    q.track.push({ status: res, mini: q === miniWinner });
+  });
+
+  if(doShantay) S.doubleShantayUsed = true;
+  if(doSashay)  S.doubleSashayUsed  = true;
+
+  applyTwistsPostElim();
+  cleanupAfterEp();
+}
+
+// ===== Pós-eliminação: Golden Bar marca p/ retorno; Badunktank pode salvar uma eliminada =====
+function applyTwistsPostElim(){
+  const S = SIM, C = S.cfg;
+  const justElim = S.active.filter(q => q.out && q.outEp === S.epCount && (q.track[q.track.length-1].status === "ELIM"));
+  if(!justElim.length) return;
+
+  // Golden Bar: 25% chance, uma vez por temporada
+  if(C.useGolden && !S.goldenUsed && S.epCount >= 2 && S.active.length-1 > C.fs+1 && Math.random() < 0.30){
+    const lucky = justElim[Math.floor(Math.random()*justElim.length)];
+    const t = lucky.track[lucky.track.length-1];
+    t.status = "ELIM_GOLD";
+    S.pendingGolden = lucky;
+    S.goldenUsed = true;
+  }
+
+  // Badunktank: cada eliminada (não a recém) pode tentar a alavanca
+  if(C.useBadunk && S.eliminated.length > 0 && S.active.length-1 > C.fs+1){
+    for(const q of [...S.eliminated]){
+      if(q.badunkUsed) continue;
+      q.badunkUsed = true;
+      if(Math.random() < 0.10){
+        // SALVA! Volta agora. A queen recém-eliminada é poupada (double shantay forçado)
+        q.out = false; q.rank = 99; q.outEp = 999; q.returned = true;
+        padTrack(q, SIM.epCount-1);
+        // marca o último episódio dela como BTM_BADUNK em vez do ELIM
+        const lastIdx = q.track.length-1;
+        if(q.track[lastIdx]) q.track[lastIdx].status = "BTM_BADUNK";
+        // adiciona célula do episódio atual como BTM_BADUNK também (ela retornou agora)
+        q.track.push({ status: "BTM_BADUNK", mini:false });
+        SIM.active.push(q);
+        SIM.eliminated.splice(SIM.eliminated.indexOf(q), 1);
+        // Forçar double shantay: poupa as recém eliminadas deste ep
+        justElim.forEach(je => {
+          if(je.out){
+            je.out = false; je.rank = 99; je.outEp = 999;
+            const tt = je.track[je.track.length-1];
+            tt.status = "BTM2";
+          }
+        });
+        break;
+      }
+    }
+  }
+}
+
+function cleanupAfterEp(){
+  const S = SIM;
+  S.active.forEach(q => { if(q.out && !S.eliminated.includes(q)) S.eliminated.push(q); });
+  S.active = S.active.filter(q => !q.out);
+  S.epCount++;
+  if(S.active.length <= S.cfg.fs || S.epCount > 60) finalizeSeason();
+}
+
+function finalizeSeason(){
+  const S = SIM;
+  if(S.finished) return;
+  S.active.forEach(q => padTrack(q, S.eps.length));
+  S.eps.push({ num:"FINAL", name:"Grand Finale" });
+  // Final lipsync uses lipsyncScore
+  S.active.forEach(q => q.finalScore = lipsyncScore(q) + q.wins*0.3);
+  S.active.sort((a,b) => b.finalScore - a.finalScore).forEach((q, i) => {
+    q.track.push({ status: i===0 ? "WINNER" : "RUNNERUP", mini:false });
+    q.rank = i;
+  });
+  S.finished = true;
+}
+
+function runLalaparuza(parts){
+  const n = parts.length; // 6 ou 8
+  const shuffled = [...parts].sort(()=>Math.random()-0.5);
+  shuffled.forEach(q => q.score = lipsyncScore(q));
+  const winners = [], losers = [];
+  for(let i=0; i<shuffled.length; i+=2){
+    const a=shuffled[i], b=shuffled[i+1];
+    if(a.score >= b.score){ winners.push(a); losers.push(b); }
+    else { winners.push(b); losers.push(a); }
+  }
+  // Todas as vencedoras dos duelos = WIN
+  winners.forEach(q => { q.wins++; q.track.push({status:"WIN", mini:false}); });
+
+  losers.sort((a,b) => b.score - a.score); // melhor → pior
+  const saved = losers[0]; // 1 salva
+  saved.track.push({status:"LOW", mini:false});
+  const duelers = losers.slice(1); // demais dublam (2 ou 3)
+
+  let elimCount;
+  if(n === 6) elimCount = 1;            // 2 dublam → 1 sai
+  else        elimCount = Math.random()<0.5 ? 1 : 2; // 3 dublam → 1 ou 2 saem
+
+  // Piores são eliminadas
+  const order = [...duelers].sort((a,b)=> a.score - b.score); // pior primeiro
+  const elimSet = new Set(order.slice(0, elimCount));
+
+  duelers.forEach(q => {
+    if(elimSet.has(q)){
+      q.track.push({status:"ELIM", mini:false});
+      q.out = true; q.outEp = SIM.epCount;
+    } else {
+      q.track.push({status:"BTM2", mini:false});
+    }
+  });
+  // Atribuir ranks às eliminadas (pior = maior número)
+  const ordered = [...elimSet].sort((a,b)=> a.score - b.score);
+  ordered.forEach((q, i) => { q.rank = SIM.active.length - i; });
+}
+
+function runFaceOff(parts){
+  const shuffled = [...parts].sort(()=>Math.random()-0.5);
+  shuffled.forEach(q => q.score = computeScore(q, "Face-Off"));
+  const winners=[], losers=[];
+  for(let i=0;i<shuffled.length;i+=2){
+    const a=shuffled[i], b=shuffled[i+1];
+    if(!b){ winners.push(a); continue; }
+    if(a.score>=b.score){ winners.push(a); losers.push(b); }
+    else { winners.push(b); losers.push(a); }
+  }
+  winners.sort((a,b)=>b.score-a.score);
+  losers.sort((a,b)=>b.score-a.score);
+
+  winners.forEach((q,i)=>{
+    if(i===0){ q.wins++; q.track.push({status:"WIN", mini:false}); }
+    else if(i===1){ q.wins++; q.track.push({status:"TOP2", mini:false}); }
+    else q.track.push({status:"HIGH", mini:false});
+  });
+  const n = losers.length;
+  losers.forEach((q,i)=>{
+    let st;
+    if(i < Math.floor(n/3)) st = "SAFE";
+    else if(i < Math.floor(2*n/3)) st = "LOW";
+    else st = "BTM2";
+    q.track.push({status:st, mini:false});
+  });
+}
+
+function placementText(p){
+  if(p===1) return "1st"; if(p===2) return "2nd"; if(p===3) return "3rd"; return p+"th";
+}
+
+function renderTable(){
+  if(!SIM) return;
+  const queens = SIM.cast, eps = SIM.eps;
+  const finalists = queens.filter(q=>!q.out).slice().sort((a,b)=>(a.rank ?? 99)-(b.rank ?? 99));
+  const elimsOrdered = SIM.eliminated.slice();
+  const placements = new Map();
+  finalists.forEach((q,i)=> placements.set(q, i+1));
+  let p = finalists.length + 1;
+  for(let i=elimsOrdered.length-1; i>=0; i--) placements.set(elimsOrdered[i], p++);
+  const sorted = queens.slice().sort((a,b)=> (placements.get(a)||999) - (placements.get(b)||999));
+
+  let h = `<div class="table-wrapper"><table><thead><tr>
+    <th class="rank-cell">Rank</th>
+    <th style="width:50px">Foto</th>
+    <th class="name-cell">Contestant</th>`;
+  eps.forEach(e => h += `<th class="stat-cell">${e.num==="FINAL"?"FINAL":("Ep."+e.num)}<br><span style="font-weight:normal;font-size:8px;opacity:.8">${e.name}</span></th>`);
+  h += `<th style="width:60px">PPE</th></tr></thead><tbody>`;
+
+  sorted.forEach(q => {
+    const place = placements.get(q) || "-";
+    const pp = getPerso(q.name);
+    let rankCell = placementText(place);
+    if(SIM.finished && place===1) rankCell += "<span class='rank-sub'>(Winner)</span>";
+    if(SIM.finished && finalists.length>=2 && place===2 && SIM.cfg.fs>=2) rankCell = "2nd<span class='rank-sub'>(Runner-up)</span>";
+    if(SIM.finished && finalists.length>=3 && place>=3 && place<=SIM.cfg.fs) rankCell = placementText(place)+"<span class='rank-sub'>(Finalist)</span>";
+
+    const av = pp.photo
+      ? `<div class="avatar" style="background-image:url('${pp.photo}')"></div>`
+      : `<div class="avatar">${q.name.split(' ').map(w=>w[0]).slice(0,2).join('')}</div>`;
+
+    h += `<tr><td class="rank-cell">${rankCell}</td><td class="photo-cell">${av}</td><td class="name-cell"><b>${q.name}</b></td>`;
+    eps.forEach((_, i) => {
+      const d = q.track[i] || { status: "NONE" };
+      const mini = d.mini ? `<span class="mini-label">Mini Chall. Winner</span>` : "";
+      const txt = d.status === "WIN_GG" ? "WIN" :
+                  d.status === "RUNNERUP" ? "RU" :
+                  d.status === "HIGH_TEAM" ? "HIGH TEAM" :
+                  d.status === "TOP2" ? "TOP 2" :
+                  d.status === "ELIM_GOLD" ? "ELIM" :
+                  d.status === "BTM_BADUNK" ? "BTM" :
+                  d.status === "NONE" ? "" : d.status;
+      h += `<td class="stat-cell ${d.status}">${txt}${mini}</td>`;
+    });
+    let pSum=0,c=0; const pts={"WIN":5,"TOP2":5,"WIN_GG":5,"HIGH":4,"HIGH_TEAM":4,"SAFE":3,"LOW":2,"BTM2":1,"ELIM":0,"QUIT":0};
+    q.track.forEach(t => { if(pts[t.status]!==undefined){ pSum+=pts[t.status]; c++; }});
+    h += `<td>${c?(pSum/c).toFixed(2):"-"}</td></tr>`;
+  });
+  document.getElementById("tableOutput").innerHTML = h + "</tbody></table></div>";
+
+  if(SIM.finished) document.getElementById("historyBar").style.display = "block";
+}
+
+// ---------- HISTORY ----------
+function loadHistory(){
+  const list = JSON.parse(localStorage.getItem("ddr_history")||"[]");
+  if(list.length) document.getElementById("historyBar").style.display = "block";
+  renderHistoryList();
+}
+function renderHistoryList(){
+  const list = JSON.parse(localStorage.getItem("ddr_history")||"[]");
+  document.getElementById("historyList").innerHTML = list.length
+    ? list.map((r,i)=>`<div style="padding:4px 0;border-bottom:1px dotted #ddd">${i+1}. <b>${r.winner}</b> venceu — ${r.date} <button class="btn-mini" onclick="restoreRun(${i})">Ver</button> <button class="btn-mini" onclick="deleteRun(${i})">✕</button></div>`).join('')
+    : '<span style="color:#999">Nenhuma temporada salva ainda.</span>';
+}
+function saveCurrentRun(){
+  if(!SIM || !SIM.finished) return alert("Termine a temporada antes de salvar.");
+  const list = JSON.parse(localStorage.getItem("ddr_history")||"[]");
+  const winner = SIM.cast.find(q=>q.rank===0)?.name || "?";
+  list.push({ winner, date: new Date().toLocaleString(), html: document.getElementById("tableOutput").innerHTML });
+  localStorage.setItem("ddr_history", JSON.stringify(list));
+  renderHistoryList(); alert("Temporada salva!");
+}
+function restoreRun(i){
+  const list = JSON.parse(localStorage.getItem("ddr_history")||"[]");
+  document.getElementById("tableOutput").innerHTML = list[i].html;
+}
+function deleteRun(i){
+  const list = JSON.parse(localStorage.getItem("ddr_history")||"[]");
+  list.splice(i,1); localStorage.setItem("ddr_history", JSON.stringify(list)); renderHistoryList();
+}
+function clearHistory(){
+  if(!confirm("Apagar todo o histórico?")) return;
+  localStorage.removeItem("ddr_history"); renderHistoryList();
+}
+function downloadHistoryHTML(){
+  const list = JSON.parse(localStorage.getItem("ddr_history")||"[]");
+  const css = document.querySelector("style").innerHTML;
+  const body = list.map((r,i)=>`<h2>Temporada ${i+1} — ${r.winner} (${r.date})</h2>${r.html}`).join('<hr>');
+  const blob = new Blob([`<!doctype html><meta charset="utf-8"><style>${css}</style><body>${body}</body>`], {type:"text/html"});
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = `ddr-historico-${Date.now()}.html`; a.click();
+}
+
+init();
+</script>
+</body>
+</html>
